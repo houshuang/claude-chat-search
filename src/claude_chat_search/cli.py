@@ -60,7 +60,7 @@ from .sources import (
 
 @click.group()
 def cli():
-    """Semantic search over Claude Code and Codex conversations."""
+    """Semantic search over Claude Code, Codex and Antigravity conversations."""
     pass
 
 
@@ -168,14 +168,15 @@ def index(index_all, force, source):
     click.echo(f"\nDone: {stats['sessions']} sessions, {stats['chunks']} chunks, {stats['embedded']} embedded")
     conn.close()
 
-    # Every changed, non-empty Codex rollout yielding nothing means the rollout
-    # format moved again; fail so the scheduled job surfaces it.
-    parsed = run_stats.get("codex_parsed_nonempty", 0)
-    if parsed and run_stats.get("codex_zero_yield", 0) == parsed:
-        raise click.ClickException(
-            f"All {parsed} changed Codex rollouts with agent activity yielded 0 messages; "
-            "the Codex rollout format has probably changed"
-        )
+    # Every changed, non-empty conversation yielding nothing means the
+    # undocumented format moved again; fail so the scheduled job surfaces it.
+    for src, label in DRIFT_CHECKED_SOURCES.items():
+        parsed = run_stats.get(f"{src}_parsed_nonempty", 0)
+        if parsed and run_stats.get(f"{src}_zero_yield", 0) == parsed:
+            raise click.ClickException(
+                f"All {parsed} changed {label} with agent activity yielded 0 messages; "
+                "the format has probably changed"
+            )
 
 
 def _parse_date(value: str) -> str:
@@ -920,7 +921,7 @@ def _rechunk_from_transcript(file_info, excluded, now):
     except Exception as error:
         click.echo(f"\nError parsing {file_info['path']}: {error}", err=True)
         return None, None
-    if not session_data["messages"] or is_excluded_project(
+    if not session_data["messages"] or session_data.get("excluded") or is_excluded_project(
         file_info["project_path"], excluded, cwd=session_data.get("cwd")
     ):
         return None, None
@@ -1393,17 +1394,25 @@ def daemon_status():
     status()
 
 
+# Sources whose files have an undocumented format: labels for drift warnings.
+DRIFT_CHECKED_SOURCES = {
+    "codex": "Codex rollouts",
+    "antigravity": "Antigravity conversations",
+}
+
+
 def _run_index(conn, force: bool = False, source: str = "claude",
                stats: dict | None = None) -> int:
     """Index JSONL files. Returns number of sessions indexed.
 
-    If given, `stats` is filled with codex_parsed_nonempty / codex_zero_yield
-    counts for the rollouts this run actually parsed ("non-empty" meaning
+    If given, `stats` is filled with <source>_parsed_nonempty / <source>_zero_yield
+    counts (for each source in DRIFT_CHECKED_SOURCES) for the rollouts this run actually parsed ("non-empty" meaning
     the agent took at least one turn).
     """
     stats = {} if stats is None else stats
-    stats.setdefault("codex_parsed_nonempty", 0)
-    stats.setdefault("codex_zero_yield", 0)
+    for src in DRIFT_CHECKED_SOURCES:
+        stats.setdefault(f"{src}_parsed_nonempty", 0)
+        stats.setdefault(f"{src}_zero_yield", 0)
     files = iter_conversation_files(source)
     indexed = get_indexed_sessions(conn, None if source == "all" else source)
     excluded = load_excluded_projects()
@@ -1450,21 +1459,21 @@ def _run_index(conn, force: bool = False, source: str = "claude",
                 click.echo(f"\nError parsing {file_info['path']}: {e}", err=True)
                 continue
 
-            is_codex = file_info.get("source") == "codex"
-            if is_codex and session_data.get("agent_record_count", 0) > 0:
-                stats["codex_parsed_nonempty"] += 1
+            src = file_info.get("source")
+            if src in DRIFT_CHECKED_SOURCES and session_data.get("agent_record_count", 0) > 0:
+                stats[f"{src}_parsed_nonempty"] += 1
                 if not session_data["messages"]:
-                    stats["codex_zero_yield"] += 1
+                    stats[f"{src}_zero_yield"] += 1
 
-            if not session_data["messages"]:
-                continue
-
-            if is_excluded_project(
+            if session_data.get("excluded") or is_excluded_project(
                 file_info["project_path"], excluded, cwd=session_data.get("cwd")
             ):
                 excluded_count += 1
                 if existing:
                     _purge_sessions(conn, [sid])
+                continue
+
+            if not session_data["messages"]:
                 continue
 
             chunks = _prepare_session(session_data, file_info, now)
@@ -1483,11 +1492,12 @@ def _run_index(conn, force: bool = False, source: str = "claude",
     )
     if excluded_count:
         click.echo(f"Skipped {excluded_count} session(s) whose cwd is excluded", err=True)
-    if stats["codex_zero_yield"]:
-        click.echo(
-            f"Warning: {stats['codex_zero_yield']} of {stats['codex_parsed_nonempty']} "
-            "Codex rollouts with agent activity yielded 0 messages", err=True,
-        )
+    for src, label in DRIFT_CHECKED_SOURCES.items():
+        if stats[f"{src}_zero_yield"]:
+            click.echo(
+                f"Warning: {stats[f'{src}_zero_yield']} of {stats[f'{src}_parsed_nonempty']} "
+                f"{label} with agent activity yielded 0 messages", err=True,
+            )
 
     # Backfill git remotes for sessions missing them
     remote_sql = (

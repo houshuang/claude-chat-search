@@ -226,7 +226,8 @@ class CodexZeroYieldTests(TempIndexCase):
         with patch("claude_chat_search.sources.iter_codex_jsonl_files",
                    side_effect=lambda: iter_codex_jsonl_files([self.root / "codex"])):
             _run_index(self.conn, source="codex", stats=stats)
-        self.assertEqual(stats, {"codex_parsed_nonempty": 0, "codex_zero_yield": 0})
+        self.assertEqual(stats["codex_parsed_nonempty"], 0)
+        self.assertEqual(stats["codex_zero_yield"], 0)
 
 
 class EmbeddingIsolationTests(TempIndexCase):

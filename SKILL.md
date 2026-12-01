@@ -1,11 +1,11 @@
 ---
 name: claude-chat-search
-description: Search indexed user/assistant conversation turns from past Claude Code and Codex tasks with exact or semantic search, or search chat history and research files together. Use when recalling prior discussions, work on a project or branch, exact errors or identifiers, past task context, or information that may be in either chats or research. Codex internal reasoning, tool calls, and tool outputs are excluded from its index.
+description: Search indexed user/assistant conversation turns from past Claude Code, Codex and Antigravity (agy) tasks with exact or semantic search, or search chat history and research files together. Use when recalling prior discussions, work on a project or branch, exact errors or identifiers, past task context, or information that may be in either chats or research. Codex and Antigravity internal reasoning, tool calls, and tool outputs are excluded from its index.
 ---
 
-# Claude and Codex Chat Search
+# Claude, Codex and Antigravity Chat Search
 
-Search past Claude Code and Codex conversations using hybrid semantic + keyword search.
+Search past Claude Code, Codex and Antigravity CLI conversations using hybrid semantic + keyword search.
 
 Source code: https://github.com/houshuang/claude-chat-search
 
@@ -15,7 +15,7 @@ Also use `recover` automatically when you see "This session is being continued f
 
 **Do NOT run `index` before searching.** A background daemon keeps Claude
 history current in real time, while a low-priority incremental launchd job scans
-Codex history every three hours. Running `index` first is redundant and can
+Codex history every three hours and Antigravity history every hour. Running `index` first is redundant and can
 cold-start the embedding model. Run `search`/`cross` directly. Only index
 manually if a search clearly misses recent material (see "Re-index" below).
 
@@ -61,7 +61,7 @@ claude-chat-search search "QUERY" [OPTIONS]
 - `--file`: Search by file path in session metadata
 - `--rerank`: Re-score with a cross-encoder (slower, more accurate)
 - `--expand`: LLM query expansion for better recall on vague queries (~3-5s extra)
-- `--source claude|codex|all`: Filter by conversation source (default: all)
+- `--source claude|codex|antigravity|all`: Filter by conversation source (default: all)
 
 Search results include topic summaries (if generated) for quick context.
 
@@ -133,13 +133,13 @@ Outputs the most recent turns from a session in compact LLM-friendly format. Use
 ### Re-index new conversations
 
 ```bash
-claude-chat-search index [--source claude|codex]
+claude-chat-search index [--source claude|codex|antigravity]
 ```
 
 **You almost never need to run this.** Claude sessions are indexed continuously;
 Codex sessions are scanned incrementally every three hours at nice priority 15
 with low-priority I/O and two-thread numerical-library limits. Use
-`--source codex` only to force an early Codex refresh. Codex indexing stores only
+`--source codex` or `--source antigravity` only to force an early refresh. Antigravity conversations that touched files in an excluded directory are never indexed. Codex indexing stores only
 visible user and assistant conversation events; it skips subagents, system and
 developer instructions, reasoning, tool calls, tool outputs, and token/state
 events. Never run indexing as a reflex before searching.
