@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Antigravity conversations
+
+- `--source antigravity` indexes Antigravity CLI (`agy`) conversations from `~/.gemini/antigravity-cli/conversations/`. Only the typed user request and the model's visible reply are read; thinking, tool calls, tool results and subagent conversations are not. `search --source antigravity` limits results to them; `all` includes them.
+- A conversation whose steps mention a path inside an excluded directory is not indexed, and is removed if it was indexed before, even when it ran from another folder.
+- `com.claude-chat-search.antigravity-index.plist` scans Antigravity history every hour. Install it: copy it to `~/Library/LaunchAgents/`, then `launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.claude-chat-search.antigravity-index.plist`.
+
 ### Lighter daemon
 
 - The daemon runs as a background process (`ProcessType Background`, `Nice 10`, low-priority I/O, two math threads). Reload its plist to apply this: `launchctl bootout gui/$(id -u)/com.claude-chat-search.daemon`, copy the plist to `~/Library/LaunchAgents/`, then `launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.claude-chat-search.daemon.plist`.

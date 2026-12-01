@@ -1,6 +1,6 @@
 # claude-chat-search
 
-Semantic search over Claude Code and Codex conversations. Indexes JSONL conversation files, chunks them, embeds with a local sentence-transformers model (`models.py`), and stores in SQLite with sqlite-vec for vector search + FTS5 for text search.
+Semantic search over Claude Code, Codex and Antigravity CLI conversations. Indexes JSONL conversation files (and Antigravity's per-conversation SQLite files), chunks them, embeds with a local sentence-transformers model (`models.py`), and stores in SQLite with sqlite-vec for vector search + FTS5 for text search.
 
 ## Architecture
 
@@ -9,6 +9,7 @@ Semantic search over Claude Code and Codex conversations. Indexes JSONL conversa
 - `daemon.py` — Background process that indexes queued conversations, defers work that arrives during a session's cooldown, and rescans fingerprints hourly. It indexes the queue on every loop regardless of load; the full scan and the embedding worker wait while the load average exceeds the core count (at most an hour). It never loads the embedding model: every `EMBED_INTERVAL` it starts `embed-pending` as a child process when chunks are pending. A watchdog dumps all stacks and exits when the loop stalls for `WATCHDOG_SECONDS`; `daemon.heartbeat` records the last queue pass, and search warns when the queue has waited longer than `INDEX_LAG_WARN_SECONDS`, and exits for a launchd restart when its memory footprint passes `MAX_FOOTPRINT_BYTES` (only with `CLAUDE_CHAT_SEARCH_SUPERVISED=1`, set by the plist).
 - `parser.py` — Parses Claude Code JSONL conversation files, extracts metadata.
 - `codex_parser.py` — Parses only visible conversation from Codex rollout files; excludes system/developer prompts, reasoning, tools, outputs, state, and subagent rollouts.
+- `antigravity_parser.py` — Parses Antigravity CLI conversations (`~/.gemini/antigravity-cli/conversations/<uuid>.db`): protobuf `step_payload`s, read only at user text (type 14, field 19.2) and visible reply (type 15, field 20.1). Skips subagent conversations and any conversation whose steps mention a path inside an excluded directory (`excluded: True`, which `_run_index` purges).
 - `sources.py` — Source-neutral discovery/parser dispatch.
 - `chunker.py` — Splits conversations into searchable chunks.
 - `models.py` — Embedding model specs (name, dim, max tokens, query/document prompts); `CLAUDE_CHAT_SEARCH_MODEL` overrides the default.
