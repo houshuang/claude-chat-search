@@ -1080,9 +1080,10 @@ def resume(query, limit, project, branch, since, before, do_fork):
     since_iso = _parse_date(since) if since else None
     before_iso = _parse_date(before) if before else None
 
+    # Only Claude Code sessions can be resumed with `claude --resume`.
     results, _served = _hybrid_search(
         conn, query, limit=limit * 3, project=project, branch=branch,
-        since=since_iso, before=before_iso,
+        since=since_iso, before=before_iso, source="claude",
     )
 
     if not results:

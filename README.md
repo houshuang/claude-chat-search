@@ -167,7 +167,7 @@ claude-chat-search resume "database migration" --project myapp --since 1w
 claude-chat-search resume "refactoring plan" --fork
 ```
 
-Searches for matching sessions, shows an interactive pick list, and resumes the selected session in Claude Code via `claude --resume`. Automatically `cd`s to the session's original working directory.
+Searches for matching sessions, shows an interactive pick list, and resumes the selected session in Claude Code via `claude --resume`. Only Claude Code sessions are listed, since Codex and Antigravity sessions cannot be resumed this way. Automatically `cd`s to the session's original working directory.
 
 Options:
 - Same filters as `search` (`-p`, `-b`, `--since`, `--before`, `-n`)
@@ -260,9 +260,9 @@ The hook appends the active transcript path to the queue file. The daemon atomic
 
 A chunk the embedding model cannot process is isolated by splitting its batch, logged, and marked `embedded = -1` so it is not retried forever; `reembed` resets it.
 
-### Low-priority periodic Codex indexing
+### Low-priority periodic Codex and Antigravity indexing
 
-Codex does not expose the Claude-style post-tool hook used above. The included launchd job scans Codex history every three hours. Like the daemon plist, it contains the author's paths; edit the Python path and log paths first:
+Codex and Antigravity do not expose the Claude-style post-tool hook used above. The included launchd job scans Codex history every three hours. Like the daemon plist, it contains the author's paths; edit the Python path and log paths first:
 
 ```bash
 cp com.claude-chat-search.codex-index.plist ~/Library/LaunchAgents/
