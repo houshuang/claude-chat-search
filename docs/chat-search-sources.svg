@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#11141C"/>
+      <stop offset="1" stop-color="#0B0D12"/>
+    </linearGradient>
+    <linearGradient id="db" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#232838"/>
+      <stop offset="0.5" stop-color="#2E3448"/>
+      <stop offset="1" stop-color="#232838"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#5B6378"/>
+    </marker>
+    <style>
+      .h { font: 700 38px 'Helvetica Neue', Helvetica, Arial, sans-serif; fill: #F2F4F8; }
+      .name { font: 700 22px 'Helvetica Neue', Helvetica, Arial, sans-serif; fill: #F2F4F8; }
+      .label { font: 700 17px 'Helvetica Neue', Helvetica, Arial, sans-serif; fill: #F2F4F8; }
+      .mono { font: 14px Menlo, 'SF Mono', Consolas, monospace; fill: #9AA3B5; }
+      .monosm { font: 13px Menlo, 'SF Mono', Consolas, monospace; }
+      .chip { font: 15px 'Helvetica Neue', Helvetica, Arial, sans-serif; }
+      .card { fill: #171A23; stroke: #2A2F3D; stroke-width: 1.5; }
+      .flow { fill: none; stroke: #3A4154; stroke-width: 2; }
+    </style>
+  </defs>
+
+  <rect width="1200" height="630" fill="url(#bg)"/>
+
+  <text x="60" y="84" class="h">One search for Claude Code, Codex and Antigravity</text>
+
+  <!-- flows: sources to filter -->
+  <path class="flow" d="M360,195 C420,195 420,305 468,305"/>
+  <path class="flow" d="M360,325 C420,325 420,305 468,305"/>
+  <path class="flow" d="M360,455 C420,455 420,305 468,305" marker-end="url(#arrow)"/>
+
+  <!-- sources -->
+  <g>
+    <rect class="card" x="60" y="140" width="300" height="110" rx="14"/>
+    <rect x="60" y="140" width="7" height="110" rx="3" fill="#D97757"/>
+    <text x="88" y="178" class="name">Claude Code</text>
+    <text x="88" y="206" class="mono">~/.claude/projects</text>
+    <text x="88" y="230" class="monosm" fill="#D97757">JSONL</text>
+  </g>
+  <g>
+    <rect class="card" x="60" y="270" width="300" height="110" rx="14"/>
+    <rect x="60" y="270" width="7" height="110" rx="3" fill="#10A37F"/>
+    <text x="88" y="308" class="name">Codex</text>
+    <text x="88" y="336" class="mono">~/.codex/sessions</text>
+    <text x="88" y="360" class="monosm" fill="#10A37F">JSONL</text>
+  </g>
+  <g>
+    <rect class="card" x="60" y="400" width="300" height="110" rx="14"/>
+    <rect x="60" y="400" width="7" height="110" rx="3" fill="#4C8DF6"/>
+    <text x="88" y="438" class="name">Antigravity</text>
+    <text x="88" y="466" class="mono">~/.gemini/antigravity-cli</text>
+    <text x="88" y="490" class="monosm" fill="#4C8DF6">SQLite · protobuf steps</text>
+  </g>
+
+  <!-- filter -->
+  <rect class="card" x="472" y="140" width="236" height="330" rx="14"/>
+  <text x="496" y="178" class="label">Visible turns only</text>
+  <g class="chip">
+    <rect x="496" y="196" width="188" height="34" rx="17" fill="#15291F"/>
+    <text x="514" y="218" fill="#5FD39A">✓</text>
+    <text x="536" y="218" fill="#CFEFDD">your messages</text>
+    <rect x="496" y="238" width="188" height="34" rx="17" fill="#15291F"/>
+    <text x="514" y="260" fill="#5FD39A">✓</text>
+    <text x="536" y="260" fill="#CFEFDD">visible replies</text>
+
+    <rect x="496" y="292" width="188" height="34" rx="17" fill="#2A1A1D"/>
+    <text x="514" y="314" fill="#E2727E">✕</text>
+    <text x="536" y="314" fill="#9B7F84" text-decoration="line-through">thinking</text>
+    <rect x="496" y="334" width="188" height="34" rx="17" fill="#2A1A1D"/>
+    <text x="514" y="356" fill="#E2727E">✕</text>
+    <text x="536" y="356" fill="#9B7F84" text-decoration="line-through">tool calls</text>
+    <rect x="496" y="376" width="188" height="34" rx="17" fill="#2A1A1D"/>
+    <text x="514" y="398" fill="#E2727E">✕</text>
+    <text x="536" y="398" fill="#9B7F84" text-decoration="line-through">tool output</text>
+    <rect x="496" y="418" width="188" height="34" rx="17" fill="#2A1A1D"/>
+    <text x="514" y="440" fill="#E2727E">✕</text>
+    <text x="536" y="440" fill="#9B7F84" text-decoration="line-through">private folders</text>
+  </g>
+
+  <!-- filter to index -->
+  <path class="flow" d="M708,305 L762,305" marker-end="url(#arrow)"/>
+
+  <!-- index database -->
+  <g>
+    <path d="M770,232 L770,368 A70,20 0 0 0 910,368 L910,232" fill="url(#db)" stroke="#3A4154" stroke-width="1.5"/>
+    <ellipse cx="840" cy="232" rx="70" ry="20" fill="#353C52" stroke="#4A526A" stroke-width="1.5"/>
+    <path d="M770,278 A70,20 0 0 0 910,278 M770,324 A70,20 0 0 0 910,324" fill="none" stroke="#3A4154" stroke-width="1.5"/>
+    <text x="840" y="306" text-anchor="middle" class="label">index.db</text>
+    <g class="chip">
+      <rect x="752" y="404" width="176" height="34" rx="17" fill="#1C2233" stroke="#3A4154"/>
+      <text x="840" y="426" text-anchor="middle" fill="#DDE2EC">semantic</text>
+      <rect x="752" y="446" width="176" height="34" rx="17" fill="#1C2233" stroke="#3A4154"/>
+      <text x="840" y="468" text-anchor="middle" fill="#DDE2EC">exact match</text>
+    </g>
+  </g>
+
+  <!-- index to results -->
+  <path class="flow" d="M918,305 L960,305" marker-end="url(#arrow)"/>
+
+  <!-- results -->
+  <g>
+    <rect class="card" x="968" y="226" width="172" height="44" rx="12"/>
+    <circle cx="990" cy="248" r="6" fill="#4C8DF6"/>
+    <text x="1006" y="253" class="mono" fill="#DDE2EC">#1 antigravity</text>
+    <rect class="card" x="968" y="283" width="172" height="44" rx="12"/>
+    <circle cx="990" cy="305" r="6" fill="#D97757"/>
+    <text x="1006" y="310" class="mono" fill="#DDE2EC">#2 claude</text>
+    <rect class="card" x="968" y="340" width="172" height="44" rx="12"/>
+    <circle cx="990" cy="362" r="6" fill="#10A37F"/>
+    <text x="1006" y="367" class="mono" fill="#DDE2EC">#3 codex</text>
+  </g>
+
+  <!-- terminal -->
+  <rect x="472" y="500" width="668" height="76" rx="14" fill="#07080B" stroke="#2A2F3D" stroke-width="1.5"/>
+  <circle cx="496" cy="520" r="5" fill="#E2727E"/>
+  <circle cx="514" cy="520" r="5" fill="#E8C267"/>
+  <circle cx="532" cy="520" r="5" fill="#5FD39A"/>
+  <text x="496" y="556" class="mono" fill="#DDE2EC"><tspan fill="#5FD39A">$</tspan> claude-chat-search search "where did we fix the auth bug?"</text>
+</svg>
