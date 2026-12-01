@@ -1,5 +1,7 @@
 # claude-chat-search
 
+![Claude Code, Codex and Antigravity conversations are filtered to their visible turns, indexed once, and searched semantically or by exact match](docs/chat-search-sources.png)
+
 Changes and upgrade notes: [CHANGELOG.md](CHANGELOG.md).
 
 Semantic search over your past Claude Code, Codex and Antigravity CLI conversations. Indexes the JSONL conversation logs in `~/.claude/projects/`, `~/.codex/sessions/`, and `~/.codex/archived_sessions/`, and the per-conversation SQLite files in `~/.gemini/antigravity-cli/conversations/`, into a local SQLite database with hybrid search — full-text keyword search (FTS5) and vector similarity search (via [limbic](https://github.com/houshuang/limbic)), combined using Reciprocal Rank Fusion.
